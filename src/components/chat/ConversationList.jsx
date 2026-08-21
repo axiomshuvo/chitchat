@@ -3,6 +3,7 @@
 import Spinner from "@/components/shared/Spinner";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
+import { avatarColor } from "@/lib/avatar";
 
 function formatTime(value) {
   if (!value) return "";
@@ -73,13 +74,17 @@ export default function ConversationList({
               <button
                 type="button"
                 onClick={() => onSelect(conversation._id)}
-                className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors ${
+                className={`flex w-full items-start gap-3 border-l-2 px-4 py-3 text-left transition-colors ${
                   selected
-                    ? "bg-zinc-100 dark:bg-zinc-900"
-                    : "hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                    ? "border-indigo-600 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-900/20"
+                    : "border-transparent hover:bg-zinc-50 dark:hover:bg-zinc-900"
                 }`}
               >
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                <div
+                  className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold ${avatarColor(
+                    displayName(conversation),
+                  )}`}
+                >
                   {displayName(conversation).charAt(0).toUpperCase()}
                 </div>
 
@@ -98,8 +103,8 @@ export default function ConversationList({
                       {conversation.lastMessage?.text || "No messages yet"}
                     </span>
                     {isGroup(conversation) ? (
-                      <span className="flex-shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                        group
+                      <span className="flex-shrink-0 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
+                        {conversation.participants?.length ?? 0} members
                       </span>
                     ) : null}
                   </div>

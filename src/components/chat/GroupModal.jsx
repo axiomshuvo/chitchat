@@ -3,11 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { searchUsers, createGroup } from "@/lib/api";
 
-export default function GroupModal({ onClose, onGroupCreated }) {
+export default function GroupModal({
+  onClose,
+  onGroupCreated,
+  initialSelected = [],
+}) {
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
-  const [selected, setSelected] = useState([]);
+  const [selected, setSelected] = useState(initialSelected);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);

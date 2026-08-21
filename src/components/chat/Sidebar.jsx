@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ConversationList from "./ConversationList";
+import { getStoredUser } from "@/lib/auth";
 
 export default function Sidebar({
   conversations,
@@ -15,6 +16,7 @@ export default function Sidebar({
   onNewGroup,
 }) {
   const [open, setOpen] = useState(false);
+  const user = getStoredUser();
 
   return (
     <>
@@ -136,6 +138,17 @@ export default function Sidebar({
           selectedId={selectedId}
           onSelect={onSelect}
         />
+
+        {user ? (
+          <div className="border-t border-zinc-200 px-4 py-3 dark:border-zinc-800">
+            <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
+              {user.name}
+            </p>
+            <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+              {user.phone}
+            </p>
+          </div>
+        ) : null}
       </aside>
     </>
   );

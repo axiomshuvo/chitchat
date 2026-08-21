@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { clearToken, clearStoredUser } from "@/lib/auth";
 import useConversations from "@/hooks/useConversations";
 import useMessages from "@/hooks/useMessages";
 import useSocket from "@/hooks/useSocket";
@@ -10,11 +12,13 @@ import SearchModal from "./SearchModal";
 import GroupModal from "./GroupModal";
 
 export default function ChatShell() {
+  const router = useRouter();
   const { conversations, loading, error, refreshing, refresh } =
     useConversations();
   const [selectedId, setSelectedId] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [groupOpen, setGroupOpen] = useState(false);
+  const [preselectedGroupUser, setPreselectedGroupUser] = useState(null);
 
   const {
     messages,
@@ -49,6 +53,19 @@ export default function ChatShell() {
     refresh();
     setSelectedId(group._id);
     setGroupOpen(false);
+    setPreselectedGroupUser(null);
+  }
+
+  function handleAddToGroup(user) {
+    setPreselectedGroupUser(user);
+    setSearchOpen(false);
+    setGroupOpen(true);
+  }
+
+  function handleLogout() {
+    clearToken();
+    clearStoredUser();
+    router.replace("/app/login");
   }
 
   return (
@@ -72,19 +89,26 @@ export default function ChatShell() {
         error={messagesError}
         onSend={send}
         onRetry={retry}
+        onLogout={handleLogout}
+        onSearch={() => setSearchOpen(true)}
       />
 
       {searchOpen ? (
         <SearchModal
           onClose={() => setSearchOpen(false)}
           onConversationStarted={handleConversationStarted}
+          onAddToGroup={handleAddToGroup}
         />
       ) : null}
 
       {groupOpen ? (
         <GroupModal
-          onClose={() => setGroupOpen(false)}
+          onClose={() => {
+            setGroupOpen(false);
+            setPreselectedGroupUser(null);
+          }}
           onGroupCreated={handleGroupCreated}
+          initialSelected={preselectedGroupUser ? [preselectedGroupUser] : []}
         />
       ) : null}
     </div>

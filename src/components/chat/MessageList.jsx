@@ -17,6 +17,13 @@ function formatTime(value) {
   });
 }
 
+function senderName(conversation, senderId, currentUserId) {
+  if (!conversation || senderId === currentUserId) return null;
+  const participants = conversation.participants ?? [];
+  const found = participants.find((participant) => participant._id === senderId);
+  return found?.name ?? null;
+}
+
 export default function MessageList({
   conversation,
   messages,
@@ -106,6 +113,7 @@ export default function MessageList({
       >
         {messages.map((message) => {
           const own = message.sender === currentUserId;
+          const name = senderName(conversation, message.sender, currentUserId);
 
           return (
             <div
@@ -115,10 +123,15 @@ export default function MessageList({
               <div
                 className={`max-w-[75%] rounded-2xl px-3 py-2 ${
                   own
-                    ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900"
-                    : "bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-50"
+                    ? "bg-indigo-600 text-white"
+                    : "bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-zinc-50"
                 }`}
               >
+                {name ? (
+                  <p className="mb-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+                    {name}
+                  </p>
+                ) : null}
                 <p className="whitespace-pre-wrap break-words text-sm">
                   {message.text}
                 </p>
@@ -127,7 +140,7 @@ export default function MessageList({
                     <button
                       type="button"
                       onClick={() => onRetry(message)}
-                      className="font-medium text-red-400 underline-offset-2 hover:underline dark:text-red-500"
+                      className="font-medium text-red-300 underline-offset-2 hover:underline"
                     >
                       Retry
                     </button>
@@ -135,7 +148,7 @@ export default function MessageList({
                   <span
                     className={
                       own
-                        ? "text-zinc-300 dark:text-zinc-500"
+                        ? "text-indigo-100"
                         : "text-zinc-400 dark:text-zinc-500"
                     }
                   >

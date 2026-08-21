@@ -21,17 +21,17 @@ moving forward.
 - Auth header: `Authorization: Bearer <token>`
 - Socket handshake: `io(SOCKET_URL, { auth: { token } })`
 
-| Method | Path | Body / Params | Purpose |
-| --- | --- | --- | --- |
-| POST | `/auth/login` | `{ phone, name }` | login or register, returns a token |
-| GET | `/auth/me` | — | get the current user |
-| GET | `/users/search` | `?q=` | search users |
-| GET | `/conversations` | — | list conversations |
-| POST | `/conversations` | `{ userId }` | start a direct chat |
-| GET | `/conversations/{id}/messages` | `?limit=&before=` | message history |
-| POST | `/messages` | `{ conversationId, text }` | send a message |
-| POST | `/conversations/group` | `{ name, participantIds }` | create a group |
-| GET | `/health` | — | health check |
+| Method | Path                           | Body / Params              | Purpose                            |
+| ------ | ------------------------------ | -------------------------- | ---------------------------------- |
+| POST   | `/auth/login`                  | `{ phone, name }`          | login or register, returns a token |
+| GET    | `/auth/me`                     | —                          | get the current user               |
+| GET    | `/users/search`                | `?q=`                      | search users                       |
+| GET    | `/conversations`               | —                          | list conversations                 |
+| POST   | `/conversations`               | `{ userId }`               | start a direct chat                |
+| GET    | `/conversations/{id}/messages` | `?limit=&before=`          | message history                    |
+| POST   | `/messages`                    | `{ conversationId, text }` | send a message                     |
+| POST   | `/conversations/group`         | `{ name, participantIds }` | create a group                     |
+| GET    | `/health`                      | —                          | health check                       |
 
 Socket events: client to server `message:send`; server to client `message:new` and
 `conversation:updated`.
@@ -359,12 +359,34 @@ A bonus is optional. An original extra element is encouraged for both the chat
 panel and the landing page, but it must be genuinely original. Generic additions
 do not count.
 
+## Part 21 — Design polish and group improvements
+
+A final polish pass is made after the main parts are finished.
+
+### Design polish
+
+One accent color is used so the interface has a clear identity. The primary
+buttons, active conversation, and own message bubbles use the accent color.
+Avatars use a small set of colors instead of one gray. Hover and focus states are
+made consistent. The header, message list, and composer spacing are improved so
+the chat panel feels less flat.
+
+### Group improvements
+
+The live API only supports creating, listing, and messaging groups. There is no
+rename, add-member, or remove-member endpoint. Group improvements use data the
+API already returns.
+
+- The sender name is shown on group messages by looking up the sender id in the
+  conversation participants.
+- The group header and sidebar show the member count.
+- Group avatars look different from direct chat avatars.
+
+### Final requirements check
+
+The assignment requirements are checked against the implementation one more time.
+Anything missing is fixed.
+
 ---
 
-## Priority
 
-If time runs short, this order is followed:
-
-1. Must have: Parts 1 to 16, 18, 19, and 20.
-2. Should have: Part 15 jump button and Part 17 polish.
-3. Nice to have: advanced group management and extra animations.
