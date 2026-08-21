@@ -66,7 +66,24 @@ NEXT_PUBLIC_SOCKET_URL=https://frontend-task-chatapp.onrender.com
 
 `.env.local` is not committed to git.
 
-## Part 3 — Basic folder layout
+## Part 3 — API documentation
+
+The API is documented in the `docs` folder before the implementation is started.
+This is a standalone deliverable.
+
+For each endpoint, these are written:
+
+- method
+- path
+- parameters
+- request body
+- status codes
+- response examples
+
+The Socket.io connection and events are documented. Any issues found with the
+API are noted.
+
+## Part 4 — Basic folder layout
 
 The main folders are set up so the code has a clear place to live.
 
@@ -78,7 +95,7 @@ The main folders are set up so the code has a clear place to live.
 The exact files are made as they are needed in the later parts. The app must still
 start after this part.
 
-## Part 4 — API client
+## Part 5 — API client
 
 One shared API helper is made. Every request goes through this helper.
 
@@ -105,7 +122,7 @@ These functions are also made:
 
 It is checked by calling `login()` once and confirming JSON is returned.
 
-## Part 5 — Auth helpers
+## Part 6 — Auth helpers
 
 Small token helpers are made.
 
@@ -121,7 +138,7 @@ These functions are made:
 The token key is `chitchat_token`. A check for `typeof window` is added so the code is
 safe in Next.js server rendering.
 
-## Part 6 — Login page
+## Part 7 — Login page
 
 A login page is made.
 
@@ -139,7 +156,7 @@ shown.
 It is checked by entering a new phone number and confirming the redirect and the
 stored token.
 
-## Part 7 — Auth guard
+## Part 8 — Auth guard
 
 A layout is made to protect the chat area.
 
@@ -150,7 +167,7 @@ This is done:
 - On a 401 error, the token is cleared and the user is sent to login.
 - The chat is shown only after the check passes.
 
-## Part 8 — Chat layout
+## Part 9 — Chat layout
 
 A two-pane layout is made.
 
@@ -164,7 +181,7 @@ Placeholder text is used for now.
 
 It is checked by viewing `/app` on desktop and mobile widths.
 
-## Part 9 — Conversation list
+## Part 10 — Conversation list
 
 The conversation list is built.
 
@@ -180,7 +197,7 @@ The sidebar shows each conversation with:
 
 Loading, empty, and error states are shown.
 
-## Part 10 — User search and start conversation
+## Part 11 — User search and start conversation
 
 A search modal is made.
 
@@ -193,7 +210,7 @@ The modal has:
 When a user is selected, `startConversation(userId)` is called. The conversation list
 is refreshed and the conversation is opened.
 
-## Part 11 — Message history
+## Part 12 — Message history
 
 Message history is built.
 
@@ -203,7 +220,7 @@ Own messages are shown on the right. Other messages are shown on the left. Each
 message shows its sender and timestamp. An empty state is shown when there are no
 messages.
 
-## Part 12 — Send message
+## Part 13 — Send message
 
 The message composer is built.
 
@@ -216,7 +233,7 @@ Empty and whitespace-only messages are rejected. On send, the message is added w
 `pending` state, then `sendMessage()` is called. On success it is marked delivered. On
 failure it is marked failed with a retry button.
 
-## Part 13 — Socket and real-time
+## Part 14 — Socket and real-time
 
 A socket connection is made.
 
@@ -230,7 +247,7 @@ The `conversation:updated` event is listened to and the conversation list is ref
 It is checked with two browser profiles. A message sent in one must appear in the
 other without a refresh.
 
-## Part 14 — Auto-scroll and new-message jump
+## Part 15 — Auto-scroll and new-message jump
 
 Auto-scroll is handled in the message list.
 
@@ -242,7 +259,7 @@ The scroll position is tracked. When a new message arrives:
 A button that shows the count of new messages is displayed. Clicking it scrolls to the
 bottom. When a conversation is opened, the view scrolls to the bottom.
 
-## Part 15 — Group creation
+## Part 16 — Group creation
 
 A group modal is made.
 
@@ -257,14 +274,14 @@ is refreshed and the group is opened.
 
 It is checked by creating a group with two or more participants and sending a message.
 
-## Part 16 — Loading, empty, and error states
+## Part 17 — Loading, empty, and error states
 
 Shared small components are made for loading, empty, and error states.
 
 Every async action shows a loading, success, empty, or error state. A 401 error clears
 the session and sends the user to login. A friendly message is shown for timeouts.
 
-## Part 17 — Landing page
+## Part 18 — Landing page
 
 A landing page is made.
 
@@ -279,21 +296,6 @@ The page has:
 - a call-to-action
 
 The CTA links to `/app`. The page is responsive and has no horizontal overflow.
-
-## Part 18 — API documentation
-
-The API is documented in the `docs` folder.
-
-For each endpoint, these are written:
-
-- method
-- path
-- parameters
-- request body
-- status codes
-- response examples
-
-The Socket.io connection and events are documented. Any issues found are noted.
 
 ## Part 19 — README and write-up
 
@@ -310,6 +312,23 @@ The README is completed with:
 - design decisions
 - API issues
 - future improvements
+
+The write-up covers:
+
+- why the architecture, libraries, and approach were chosen, with trade-offs
+- the reasoning behind the landing page design choices
+- how AI tools were used, what they were used for, and what was changed, rejected,
+  or written by hand
+- what would be improved or done differently with more time
+
+An "Any Issues You Ran Into" section is included. It describes any odd,
+inconsistent, or broken API behavior that was noticed and how it was handled or
+worked around. If none was found, that is stated plainly.
+
+The README includes both live demo links:
+
+- the implemented chat screens at `/app`
+- the landing page at `/`
 
 AI usage is written honestly and specifically.
 
@@ -329,12 +348,23 @@ group, auto-scroll, error handling, and mobile.
 
 Both `/` and `/app` are confirmed to work on the live URLs.
 
+Before submission, these are done:
+
+- the complete code is pushed to a GitHub repository
+- the README has setup/run instructions, the tech stack, and the write-up
+- two working live demo links are provided: `/app` for Part 1 and `/` for Part 2
+- the repository link and both demo links are sent before the deadline
+
+A bonus is optional. An original extra element is encouraged for both the chat
+panel and the landing page, but it must be genuinely original. Generic additions
+do not count.
+
 ---
 
 ## Priority
 
 If time runs short, this order is followed:
 
-1. Must have: Parts 1 to 15, 17, 18, 19, and 20.
-2. Should have: Part 14 jump button and Part 16 polish.
+1. Must have: Parts 1 to 16, 18, 19, and 20.
+2. Should have: Part 15 jump button and Part 17 polish.
 3. Nice to have: advanced group management and extra animations.

@@ -16,7 +16,16 @@
       "Shell(node -v)",
       "Shell(echo \"NODE_ENV=$NODE_ENV\"; echo \"---tailwindcss---\"; ls -d node_modules/tailwindcss 2>&1; echo \"---@tailwindcss/postcss---\"; ls -d node_modules/@tailwindcss/postcss 2>&1; echo \"---npm ls all---\"; npm ls tailwindcss @tailwindcss/postcss --depth=0 2>&1)",
       "Shell(node -p require('tailwindcss/package.json').version)",
-      "Shell(node -p require('@tailwindcss/postcss/package.json').version)"
+      "Shell(node -p require('@tailwindcss/postcss/package.json').version)",
+      "Shell(mkdir:*)",
+      "Shell(touch:*)",
+      "Shell(curl -s https://frontend-task-chatapp.onrender.com/docs/)",
+      "Shell(curl -s \"https://frontend-task-chatapp.onrender.com/docs/swagger-ui-init.js\")",
+      "Shell(curl -s -X POST \"https://frontend-task-chatapp.onrender.com/api/auth/login\" -H \"Content-Type: application/json\" -d '{\"phone\":\"+15550001111\",\"name\":\"Doc Test User\"}')",
+      "Shell(curl -s -i \"https://frontend-task-chatapp.onrender.com/health\")",
+      "Shell(echo:*)",
+      "Shell(npx eslint src/lib/auth.js --no-config-lookup 2 >& 1)",
+      "Shell(npx eslint src/lib/auth.js 2 >& 1)"
     ],
     "deny": [],
     "defaultMode": "default"
