@@ -85,6 +85,17 @@ export default function LoginForm() {
       ) : null}
 
       <button
+        type="button"
+        onClick={() => {
+          setPhone("+15551234567");
+          setName("Demo User");
+        }}
+        className="w-full rounded-lg border border-zinc-300 bg-transparent px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      >
+        Use demo credentials
+      </button>
+
+      <button
         type="submit"
         disabled={loading}
         className="w-full rounded-lg bg-zinc-900 px-4 py-2 font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"

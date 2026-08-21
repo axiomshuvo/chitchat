@@ -1,4 +1,4 @@
-import { TOKEN_KEY } from "./auth";
+import { TOKEN_KEY, clearToken, clearStoredUser } from "./auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -50,8 +50,22 @@ async function apiFetch(path, { method = "GET", body, timeout = 15000 } = {}) {
 
   if (!response.ok) {
     const message =
-      data?.message || data?.error || `Request failed (${response.status})`;
-    throw new ApiError(message, response.status, response.status === 401);
+      data?.error?.message ||
+      data?.message ||
+      `Request failed (${response.status})`;
+
+    const isAuthError =
+      response.status === 401 || data?.error?.code === "NO_TOKEN";
+
+    if (isAuthError) {
+      clearToken();
+      clearStoredUser();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("chitchat:unauthorized"));
+      }
+    }
+
+    throw new ApiError(message, response.status, isAuthError);
   }
 
   return data;

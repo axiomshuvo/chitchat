@@ -1,0 +1,119 @@
+"use client";
+
+import Spinner from "@/components/shared/Spinner";
+import EmptyState from "@/components/shared/EmptyState";
+import ErrorState from "@/components/shared/ErrorState";
+
+function formatTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const now = new Date();
+  const sameDay = date.toDateString() === now.toDateString();
+
+  if (sameDay) {
+    return date.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  return date.toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function displayName(conversation) {
+  if (conversation?.type === "group") {
+    return conversation.name || "Group";
+  }
+  return conversation?.participant?.name || "Unknown";
+}
+
+function isGroup(conversation) {
+  return conversation?.type === "group";
+}
+
+export default function ConversationList({
+  conversations,
+  loading,
+  error,
+  refreshing,
+  refresh,
+  selectedId,
+  onSelect,
+}) {
+  if (loading) {
+    return <Spinner label="Loading conversations..." />;
+  }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={refresh} />;
+  }
+
+  if (conversations.length === 0) {
+    return (
+      <EmptyState
+        title="No conversations yet."
+        description="Start a new chat to see it here."
+      />
+    );
+  }
+
+  return (
+    <nav className="flex-1 overflow-y-auto">
+      <ul className="divide-y divide-zinc-100 dark:divide-zinc-900">
+        {conversations.map((conversation) => {
+          const selected = conversation._id === selectedId;
+
+          return (
+            <li key={conversation._id}>
+              <button
+                type="button"
+                onClick={() => onSelect(conversation._id)}
+                className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors ${
+                  selected
+                    ? "bg-zinc-100 dark:bg-zinc-900"
+                    : "hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                }`}
+              >
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                  {displayName(conversation).charAt(0).toUpperCase()}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
+                      {displayName(conversation)}
+                    </span>
+                    <span className="flex-shrink-0 text-xs text-zinc-400 dark:text-zinc-500">
+                      {formatTime(conversation.updatedAt)}
+                    </span>
+                  </div>
+
+                  <div className="mt-0.5 flex items-center justify-between gap-2">
+                    <span className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+                      {conversation.lastMessage?.text || "No messages yet"}
+                    </span>
+                    {isGroup(conversation) ? (
+                      <span className="flex-shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                        group
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {refreshing ? (
+        <p className="p-3 text-center text-xs text-zinc-400 dark:text-zinc-500">
+          Refreshing...
+        </p>
+      ) : null}
+    </nav>
+  );
+}

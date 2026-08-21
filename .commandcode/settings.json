@@ -25,7 +25,9 @@
       "Shell(curl -s -i \"https://frontend-task-chatapp.onrender.com/health\")",
       "Shell(echo:*)",
       "Shell(npx eslint src/lib/auth.js --no-config-lookup 2 >& 1)",
-      "Shell(npx eslint src/lib/auth.js 2 >& 1)"
+      "Shell(npx eslint src/lib/auth.js 2 >& 1)",
+      "Shell(mv:*)",
+      "Shell( mv:*)"
     ],
     "deny": [],
     "defaultMode": "default"
