@@ -1,0 +1,13 @@
+# - Wants a detailed PLAN.md written into the project root before implementation starts, so it can be reviewed and edited. Confidence: 0.8
+- Wants a detailed PLAN.md written into the project root before implementation starts, so it can be reviewed and edited. Confidence: 0.8
+- Prefers the assistant to communicate in English rather than Bengali. Confidence: 0.9
+- Names the master plan file WORKPLAN.md (renamed from AGENT.md) and uses it as the project's execution plan. Confidence: 0.8
+- Prefers plans broken into small, independently implementable steps, each with a clear goal, rationale, files, exact approach, and verification — so the work is easy to follow and implement incrementally. Confidence: 0.8
+- Writes plans (WORKPLAN.md) in simple English using passive sentences. Confidence: 0.9
+- Prefers the README written in first person matching their own voice ("I read the assignment", "I used ChatGPT for..."), not passive third person. Confidence: 0.9
+- Approaches requirements and planning with multiple AI tools (ChatGPT for requirements, Claude for structuring, DeepSeek for API review) and wants this workflow documented in the README. Confidence: 0.8
+- Prefers plans/workplans to describe what each part does at a high level rather than exhaustively listing every file path or folder directory. Confidence: 0.9
+- Prefers detailed READMEs over minimal ones — wants sections like Features, API, Project Structure, reasoning behind tech choices, and future improvements, while keeping simple English and first-person tone. Confidence: 0.8
+- Wants the workplan (WORKPLAN.md) connected to the agent instruction file (AGENTS.md) so agents follow it for execution part-by-part, rather than keeping them as disconnected documents. Confidence: 0.8
+- Wants package/tool versions (node, npm, and dependencies) checked before starting any work, and any version changes or new dependencies recorded back into the instruction/workplan files where relevant. Confidence: 0.8
+- Prefers detailed commit messages with a conventional-commit type line plus a bullet-point breakdown of what changed, rather than a one-line summary. Confidence: 0.8
