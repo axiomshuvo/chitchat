@@ -168,7 +168,7 @@ export default function MessageList({
         <button
           type="button"
           onClick={handleJumpToLatest}
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-zinc-900 px-4 py-1.5 text-sm font-medium text-white shadow-lg hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-indigo-500"
         >
           {newCount} new message{newCount === 1 ? "" : "s"}
         </button>

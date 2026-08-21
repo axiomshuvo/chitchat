@@ -11,12 +11,18 @@ export default function Sidebar({
   refreshing,
   refresh,
   selectedId,
+  unread = {},
+  msgCounts = {},
   onSelect,
   onNewChat,
   onNewGroup,
 }) {
   const [open, setOpen] = useState(false);
   const user = getStoredUser();
+  const totalUnread = Object.values(unread).reduce(
+    (sum, count) => sum + (count ?? 0),
+    0,
+  );
 
   return (
     <>
@@ -41,6 +47,11 @@ export default function Sidebar({
           <line x1="3" y1="12" x2="21" y2="12" />
           <line x1="3" y1="18" x2="21" y2="18" />
         </svg>
+        {totalUnread > 0 ? (
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-semibold text-white">
+            {totalUnread > 99 ? "99+" : totalUnread}
+          </span>
+        ) : null}
       </button>
 
       {open ? (
@@ -136,6 +147,8 @@ export default function Sidebar({
           refreshing={refreshing}
           refresh={refresh}
           selectedId={selectedId}
+          unread={unread}
+          msgCounts={msgCounts}
           onSelect={onSelect}
         />
 

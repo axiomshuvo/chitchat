@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { getMessages, sendMessage } from "@/lib/api";
 import { getStoredUser } from "@/lib/auth";
+import { setMessageCount } from "@/lib/msgCount";
 
-export default function useMessages(conversationId) {
+export default function useMessages(conversationId, onHistoryLoaded) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -21,7 +22,7 @@ export default function useMessages(conversationId) {
       setError("");
 
       try {
-        const result = await getMessages(conversationId, { limit: 50 });
+        const result = await getMessages(conversationId, { limit: 100 });
         if (!cancelled) {
           const list = result?.messages ?? [];
           setMessages(
@@ -29,6 +30,7 @@ export default function useMessages(conversationId) {
               (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
             ),
           );
+          onHistoryLoaded?.(conversationId, list.length);
         }
       } catch (err) {
         if (!cancelled) {
@@ -46,7 +48,7 @@ export default function useMessages(conversationId) {
     return () => {
       cancelled = true;
     };
-  }, [conversationId]);
+  }, [conversationId, onHistoryLoaded]);
 
   const appendMessage = useCallback((message) => {
     if (!message || message.conversation !== conversationId) return;
@@ -89,6 +91,7 @@ export default function useMessages(conversationId) {
               : message,
           ),
         );
+        setMessageCount(conversationId, messages.length + 1);
         return true;
       } catch {
         setMessages((prev) =>
@@ -99,7 +102,7 @@ export default function useMessages(conversationId) {
         return false;
       }
     },
-    [conversationId],
+    [conversationId, messages.length],
   );
 
   const retry = useCallback(

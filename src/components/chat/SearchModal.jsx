@@ -1,12 +1,41 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { searchUsers, startConversation } from "@/lib/api";
 import { avatarColor } from "@/lib/avatar";
 
+function conversationLabel(conversation) {
+  if (conversation?.type === "group") {
+    return conversation.name || "Group";
+  }
+  return conversation?.participant?.name || "Unknown";
+}
+
+function matchConversation(conversation, query) {
+  const label = conversationLabel(conversation).toLowerCase();
+  const participant = conversation?.participant;
+  const phone = String(participant?.phone ?? "").toLowerCase();
+  const participants = conversation?.participants ?? [];
+  const memberNameMatch = participants.some((member) =>
+    String(member?.name ?? "").toLowerCase().includes(query),
+  );
+  const memberPhoneMatch = participants.some((member) =>
+    String(member?.phone ?? "").toLowerCase().includes(query),
+  );
+
+  return (
+    label.includes(query) ||
+    phone.includes(query) ||
+    memberNameMatch ||
+    memberPhoneMatch
+  );
+}
+
 export default function SearchModal({
+  conversations = [],
   onClose,
   onConversationStarted,
+  onConversationSelected,
   onAddToGroup,
 }) {
   const [query, setQuery] = useState("");
@@ -27,6 +56,15 @@ export default function SearchModal({
     };
   }, []);
 
+  const trimmed = query.trim().toLowerCase();
+
+  const matchedConversations = useMemo(() => {
+    if (!trimmed) return [];
+    return conversations.filter((conversation) =>
+      matchConversation(conversation, trimmed),
+    );
+  }, [conversations, trimmed]);
+
   function handleQueryChange(value) {
     setQuery(value);
 
@@ -34,9 +72,9 @@ export default function SearchModal({
       clearTimeout(timerRef.current);
     }
 
-    const trimmed = value.trim();
+    const next = value.trim();
 
-    if (!trimmed) {
+    if (!next) {
       setResults([]);
       setError("");
       setLoading(false);
@@ -48,7 +86,7 @@ export default function SearchModal({
 
     timerRef.current = setTimeout(async () => {
       try {
-        const users = await searchUsers(trimmed);
+        const users = await searchUsers(next);
         setResults(users ?? []);
       } catch (err) {
         setError(err.message || "Search failed. Please try again.");
@@ -77,6 +115,14 @@ export default function SearchModal({
     onAddToGroup(user);
   }
 
+  const hasPeopleResults = !loading && !error && results.length > 0;
+  const showEmpty =
+    !loading &&
+    !error &&
+    trimmed &&
+    results.length === 0 &&
+    matchedConversations.length === 0;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]"
@@ -88,14 +134,14 @@ export default function SearchModal({
       >
         <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
           <h2 className="mb-3 text-base font-semibold text-zinc-900 dark:text-zinc-50">
-            Search users
+            Search
           </h2>
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(event) => handleQueryChange(event.target.value)}
-            placeholder="Search by name or phone"
+            placeholder="Search people, groups, or phone numbers"
             className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 shadow-sm outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-900/30"
           />
         </div>
@@ -113,54 +159,101 @@ export default function SearchModal({
             </p>
           ) : null}
 
-          {!loading && !error && query.trim() && results.length === 0 ? (
+          {showEmpty ? (
             <p className="p-4 text-sm text-zinc-500 dark:text-zinc-400">
-              No users found.
+              No people or chats found.
             </p>
           ) : null}
 
-          {!loading && !error && results.length > 0 ? (
-            <ul>
-              {results.map((user) => (
-                <li
-                  key={user._id}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-900"
-                >
-                  <div
-                    className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold ${avatarColor(
-                      user.name,
-                    )}`}
+          {!loading && !error && matchedConversations.length > 0 ? (
+            <div>
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+                Chats
+              </p>
+              <ul>
+                {matchedConversations.map((conversation) => (
+                  <li key={conversation._id}>
+                    <button
+                      type="button"
+                      onClick={() => onConversationSelected(conversation._id)}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                    >
+                      <div
+                        className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold ${avatarColor(
+                          conversationLabel(conversation),
+                        )}`}
+                      >
+                        {conversationLabel(conversation).charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
+                          {conversationLabel(conversation)}
+                        </p>
+                        <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+                          {conversation?.type === "group"
+                            ? `${conversation.participants?.length ?? 0} members`
+                            : conversation?.participant?.phone}
+                        </p>
+                      </div>
+                      {conversation?.type === "group" ? (
+                        <span className="flex-shrink-0 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
+                          Group
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {hasPeopleResults ? (
+            <div>
+              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+                People
+              </p>
+              <ul>
+                {results.map((user) => (
+                  <li
+                    key={user._id}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-900"
                   >
-                    {(user.name || "?").charAt(0).toUpperCase()}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
-                      {user.name}
-                    </p>
-                    <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
-                      {user.phone}
-                    </p>
-                  </div>
-                  <div className="flex flex-shrink-0 gap-2">
-                    <button
-                      type="button"
-                      disabled={startingId === user._id}
-                      onClick={() => handleMessage(user._id)}
-                      className="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+                    <div
+                      className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold ${avatarColor(
+                        user.name,
+                      )}`}
                     >
-                      Message
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleAddToGroup(user)}
-                      className="rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
-                    >
-                      Add to group
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                      {(user.name || "?").charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+                        {user.phone}
+                      </p>
+                    </div>
+                    <div className="flex flex-shrink-0 gap-2">
+                      <button
+                        type="button"
+                        disabled={startingId === user._id}
+                        onClick={() => handleMessage(user._id)}
+                        className="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+                      >
+                        Message
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAddToGroup(user)}
+                        className="rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                      >
+                        Add to group
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
         </div>
 

@@ -2,7 +2,7 @@ import LoginForm from "@/components/shared/LoginForm";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Sign in — Chitchat",
+  title: "Sign in",
   description: "Sign in to Chitchat with your phone and name.",
 };
 

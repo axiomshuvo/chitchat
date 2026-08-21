@@ -27,7 +27,16 @@
       "Shell(npx eslint src/lib/auth.js --no-config-lookup 2 >& 1)",
       "Shell(npx eslint src/lib/auth.js 2 >& 1)",
       "Shell(mv:*)",
-      "Shell( mv:*)"
+      "Shell( mv:*)",
+      "Shell(node -p \"JSON.parse(require('fs').readFileSync('node_modules/@tailwindcss/postcss/package.json','utf8')).version\")",
+      "Shell(curl -s -o /dev/null -w landing: %{http_code}\\n --max-time 15 https://chitchat-weld-seven.vercel.app)",
+      "Shell(curl -s -o /dev/null -w chat: %{http_code}\\n --max-time 15 https://chitchat-weld-seven.vercel.app/app)",
+      "Shell(curl -s -o /dev/null -w login: %{http_code}\\n --max-time 15 https://chitchat-weld-seven.vercel.app/app/login)",
+      "Shell(curl -s -o /dev/null -w landing: %{http_code}\\n --max-time 15 http://localhost:3000)",
+      "Shell(curl -s -o /dev/null -w chat: %{http_code}\\n --max-time 15 http://localhost:3000/app)",
+      "Shell(curl -s -o /dev/null -w login: %{http_code}\\n --max-time 15 http://localhost:3000/app/login)",
+      "Shell(git:*)",
+      "Shell(git commit -F - <<'EOF' feat: unify search, unread badges, message counts, and indigo palette - Extend the search modal to match group names, participant names, and phone numbers from the current conversations, split into Chats and People sections - Add localStorage-backed unread counts with per-conversation badges, a total badge on the mobile menu button, and count tooltips - Track total message counts per conversation and show a \"N msgs\" badge - Touch conversations locally on new messages so the latest chat jumps to the top of the sidebar immediately without waiting for a refresh - Increase the message history limit from 50 to 100 messages - Apply one indigo accent color across the landing page, login page, and chat panel, replacing zinc and fuchsia primary buttons and focus rings - Fix page metadata left as \"Create Next App\" and apply the Geist font - Document the changes in Part 22 of WORKPLAN.md and the README Co-authored-by: CommandCodeBot <noreply@commandcode.ai> EOF)"
     ],
     "deny": [],
     "defaultMode": "default"

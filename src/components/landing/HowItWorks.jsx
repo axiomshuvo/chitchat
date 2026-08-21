@@ -33,7 +33,7 @@ export default function HowItWorks() {
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step) => (
           <div key={step.number} className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="mb-4 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-sm font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
+            <div className="mb-4 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white">
               {step.number}
             </div>
             <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">

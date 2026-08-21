@@ -30,6 +30,10 @@ to read earlier messages.
 - Send messages with optimistic updates, pending, delivered, and failed states.
 - Retry a failed message.
 - Real-time updates through Socket.io, with no page refresh.
+- The chat with the newest message jumps to the top of the list.
+- Total message counts shown per conversation.
+- Unread message badges with a count tooltip for chats that are not open.
+- Search covers people, group names, and phone numbers, including already-open chats.
 - Auto-scroll to the newest message, with no forced scrolling while reading.
 - A "new messages" jump button when the user has scrolled up.
 - Loading, empty, and error states handled throughout.
@@ -102,7 +106,7 @@ The full API documentation is in [docs/API.md](./docs/API.md). It includes:
 - `src/components/landing` — landing page sections.
 - `src/components/shared` — shared UI and the auth guard.
 - `src/hooks` — custom hooks for data and real-time.
-- `src/lib` — API client, auth helpers, and socket utilities.
+- `src/lib` — API client, auth helpers, socket utilities, and local stores for unread and message counts.
 - `docs` — API documentation.
 
 ## Design Decisions

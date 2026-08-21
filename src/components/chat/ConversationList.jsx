@@ -44,6 +44,8 @@ export default function ConversationList({
   refreshing,
   refresh,
   selectedId,
+  unread = {},
+  msgCounts = {},
   onSelect,
 }) {
   if (loading) {
@@ -68,12 +70,18 @@ export default function ConversationList({
       <ul className="divide-y divide-zinc-100 dark:divide-zinc-900">
         {conversations.map((conversation) => {
           const selected = conversation._id === selectedId;
+          const unreadCount = unread[conversation._id] ?? 0;
 
           return (
             <li key={conversation._id}>
               <button
                 type="button"
                 onClick={() => onSelect(conversation._id)}
+                title={
+                  unreadCount > 0
+                    ? `${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`
+                    : undefined
+                }
                 className={`flex w-full items-start gap-3 border-l-2 px-4 py-3 text-left transition-colors ${
                   selected
                     ? "border-indigo-600 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-900/20"
@@ -90,7 +98,13 @@ export default function ConversationList({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
+                    <span
+                      className={`truncate text-sm ${
+                        unreadCount > 0
+                          ? "font-semibold text-zinc-900 dark:text-zinc-50"
+                          : "font-medium text-zinc-900 dark:text-zinc-50"
+                      }`}
+                    >
                       {displayName(conversation)}
                     </span>
                     <span className="flex-shrink-0 text-xs text-zinc-400 dark:text-zinc-500">
@@ -99,14 +113,38 @@ export default function ConversationList({
                   </div>
 
                   <div className="mt-0.5 flex items-center justify-between gap-2">
-                    <span className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+                    <span
+                      className={`truncate text-sm ${
+                        unreadCount > 0
+                          ? "font-medium text-zinc-800 dark:text-zinc-200"
+                          : "text-zinc-500 dark:text-zinc-400"
+                      }`}
+                    >
                       {conversation.lastMessage?.text || "No messages yet"}
                     </span>
-                    {isGroup(conversation) ? (
-                      <span className="flex-shrink-0 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
-                        {conversation.participants?.length ?? 0} members
-                      </span>
-                    ) : null}
+                    <span className="flex flex-shrink-0 items-center gap-1.5">
+                      {isGroup(conversation) ? (
+                        <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
+                          {conversation.participants?.length ?? 0} members
+                        </span>
+                      ) : null}
+                      {msgCounts[conversation._id] > 0 ? (
+                        <span
+                          title={`${msgCounts[conversation._id]} messages in this chat`}
+                          className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                        >
+                          {msgCounts[conversation._id]} msgs
+                        </span>
+                      ) : null}
+                      {unreadCount > 0 ? (
+                        <span
+                          title={`${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`}
+                          className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-indigo-600 px-1.5 text-[11px] font-semibold text-white"
+                        >
+                          {unreadCount > 99 ? "99+" : unreadCount}
+                        </span>
+                      ) : null}
+                    </span>
                   </div>
                 </div>
               </button>

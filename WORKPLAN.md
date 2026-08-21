@@ -387,6 +387,74 @@ API already returns.
 The assignment requirements are checked against the implementation one more time.
 Anything missing is fixed.
 
+## Part 22 — Unified search, unread badges, and one color palette
+
+Three usability improvements are made after the polish pass.
+
+### Search everywhere
+
+The search modal is extended. Besides the people search from `GET /users/search`,
+the current conversation list is searched locally so these are also found:
+
+- group names
+- direct chat participant names
+- phone numbers, both in direct chats and in group members
+
+The results are split into two sections: **Chats** (already-open conversations,
+opened with one click) and **People** (API search results with Message and
+Add-to-group actions).
+
+### Unread messages
+
+A small unread-count store is added in `lib`. It persists counts per conversation
+in `localStorage`.
+
+- A `message:new` event for a conversation that is not open increases its count.
+- Opening a conversation clears its count.
+- Own messages never count as unread.
+- The sidebar shows a badge per conversation and a total badge on the mobile
+  menu button.
+- A tooltip on the badge and row tells how many messages are unread.
+
+The conversation list is already sorted by `updatedAt`, so a conversation with a
+new message moves to the top on refresh.
+
+### Message counts and latest-first ordering
+
+A small message-count store is added in `lib` and kept in `localStorage`. The
+live API does not return a message count for conversations, so the frontend
+tracks it.
+
+- When the message history of a conversation is loaded, the loaded count is
+  recorded.
+- Every new incoming or sent message increases the count by one.
+- Each conversation row shows the total message count as a small badge with a
+  tooltip.
+
+For ordering, each conversation is "touched" with the current time when its last
+message changes, and the sidebar sorts by the newer of the API `updatedAt` and
+the local touch time. This makes the chat with the newest message jump to the
+top immediately, without waiting for the API refresh.
+
+### One color palette
+
+The indigo accent is applied consistently so the whole app has one identity:
+
+- All primary buttons use `bg-indigo-600` with an indigo hover, on the landing
+  page, the login page, and the chat panel.
+- The landing page primary buttons were zinc; the login submit button was
+  fuchsia. Both are changed to indigo.
+- Focus rings on inputs use indigo everywhere.
+- The logo mark, step numbers, own-message bubbles, the jump button, and the
+  unread badges all use the same indigo accent.
+
+The page metadata is also corrected (it still said "Create Next App") and the
+Geist font is applied to the body text.
+
+### Check
+
+It is checked by running `npm run build` and `npm run lint`. Both must pass.
+
 ---
 
 
